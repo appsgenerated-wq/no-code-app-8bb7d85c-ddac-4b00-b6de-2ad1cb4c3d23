@@ -1,0 +1,47 @@
+name: GreatApp
+description: A great application to manage your personal projects.
+
+features:
+  authentication:
+    user_entity: User
+    jwt_secret: env(JWT_SECRET)
+
+entities:
+  User:
+    properties:
+      name: string(required=true)
+      email: string(unique=true, required=true)
+      password: password
+      role:
+        type: enum
+        values: [Admin, User]
+        default: User
+    access_policies:
+      - role: Admin
+        permissions: [create, read, update, delete]
+      - role: User
+        permissions:
+          - read(query={"id": "current_user.id"})
+          - update(query={"id": "current_user.id"})
+
+  Project:
+    properties:
+      name: string(required=true)
+      description: string
+      status:
+        type: enum
+        values: [Planning, InProgress, Completed]
+        default: Planning
+    relationships:
+      - type: belongsTo
+        entity: User
+        foreignKey: ownerId
+    access_policies:
+      - role: Admin
+        permissions: [create, read, update, delete]
+      - role: User
+        permissions: 
+          - create
+          - read(query={"ownerId": "current_user.id"})
+          - update(query={"ownerId": "current_user.id"})
+          - delete(query={"ownerId": "current_user.id"})
